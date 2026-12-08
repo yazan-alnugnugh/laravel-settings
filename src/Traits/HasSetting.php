@@ -1,84 +1,62 @@
 <?php
 
-
 namespace Yazan\Setting\Traits;
-
 
 use Yazan\Setting\Setting;
 
 trait HasSetting
 {
-
-
-    public function getSetting($key, $group = 'default'){
-
-        $setting = $this->setting()
-            ->where('key', $key)
-            ->where('group', $group)
-            ->first(['value']);
-
-            return $setting ? $setting->value : null;
-
+    public function getSetting($key, $group = 'default')
+    {
+        return $this->setting()->where('key', $key)->where('group', $group)->value('value');
     }
-    public function setSetting($key, $value = null, $group = 'default'){
 
-        $setting = $this->setting()->updateOrCreate(
-            ['key' => $key, 'model_type' => self::class, 'model_id' => $this->id, 'group' => $group],
+    public function setSetting($key, $value = null, $group = 'default')
+    {
+        return $this->setting()->updateOrCreate(
+            ['key' => $key, 'group' => $group],
             ['value' => $value]
         );
-
-        return $setting;
-
-    }
-    public function clearSetting($key, $group = null){
-        return $this->setting()
-            ->where('key', $key)
-            ->where('group', $group)
-            ->delete();
-    }
-    public function cleanSetting($key, $group = 'default'){
-        return $this->setting()
-            ->where('key', $key)
-            ->where('group', $group)
-            ->update(['value' => null]);
-    }
-    public function clearSettingGroup($group = 'default'){
-        return $this->setting()
-            ->where('group', $group)
-            ->delete();
-    }
-    public function cleanSettingGroup($group = 'default'){
-        return $this->setting()
-            ->where('group', $group)
-            ->update(['value' => '']);
-    }
-    public function settingGroup($group = 'default'){
-        $group = $this->setting()->where('group', $group,)->get(['key', 'value'])->toArray();
-
-        $collectGroup = collect($group)->mapWithKeys(function($item) { return [$item['key'] => $item['value']];} )->all();
-
-        return $collectGroup;
     }
 
-    public function settingGroups(){
+    public function clearSetting($key, $group = 'default')
+    {
+        return $this->setting()->where('key', $key)->where('group', $group)->delete();
+    }
 
-        $settings = $this->setting()->get(['group', 'key', 'value'])->toArray();
+    public function cleanSetting($key, $group = 'default')
+    {
+        return $this->setting()->where('key', $key)->where('group', $group)->update(['value' => null]);
+    }
+
+    public function clearSettingGroup($group = 'default')
+    {
+        return $this->setting()->where('group', $group)->delete();
+    }
+
+    public function cleanSettingGroup($group = 'default')
+    {
+        return $this->setting()->where('group', $group)->update(['value' => '']);
+    }
+
+    public function settingGroup($group = 'default')
+    {
+        return $this->setting()->where('group', $group)->pluck('value', 'key')->all();
+    }
+
+    public function settingGroups()
+    {
         $groups = [];
-
-        foreach ($settings as $item):
-
-            if(!isset($groups[$item['group']]) ) $groups[$item['group']] = [];
-
-            $groups[$item['group']][$item['key']] = $item['value'];
-
-       endforeach;
+        foreach ($this->setting()->get(['group', 'key', 'value']) as $setting) {
+            $groups[$setting->group][$setting->key] = $setting->value;
+        }
 
         return $groups;
     }
 
     public function getSettingsAttribute()
     {
-        return $this->SettingGroups();
+        return $this->settingGroups();
     }
 
     public function setting()
@@ -86,18 +64,10 @@ trait HasSetting
         return $this->morphMany(Setting::class, 'model');
     }
 
-    //  model event
-    protected static function booted()
+    protected static function bootHasSetting()
     {
         static::deleted(function ($model) {
-
             $model->setting()->delete();
-
         });
     }
-
-
-
-
-
 }

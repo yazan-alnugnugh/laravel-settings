@@ -1,92 +1,67 @@
 <?php
 
-
 namespace Yazan\Setting;
-use Yazan\Setting\Models\Setting as Model;
+
 use Yazan\Setting\Interfaces\SettingInterface;
+use Yazan\Setting\Models\Setting as Model;
 use Yazan\Setting\Traits\Scope;
 
 class Setting extends Model implements SettingInterface
 {
     use Scope;
 
-    public static function get($key,  $group = 'default')
+    public static function get($key, $group = 'default')
     {
-                $setting =  (new self)->relationNull()->where('key', $key)->
-                where('group', $group)->pluck('value');
-                return optional($setting)[0];
-
+        return static::globalGroup($group)->where('key', $key)->value('value');
     }
 
-    public static function set($key, $value,  $group = 'default')
+    public static function set($key, $value, $group = 'default')
     {
-
-        $setting = (new self)->updateOrCreate(
-          ['key' => $key, 'model_type' => null, 'model_id' => null, 'group' => $group],
-          ['value' => $value]
+        return (new self)->newQuery()->updateOrCreate(
+            ['key' => $key, 'model_type' => null, 'model_id' => null, 'group' => $group],
+            ['value' => $value]
         );
-
-        return $setting;
     }
 
-    public static function clear($key,  $group = 'default')
+    public static function clear($key, $group = 'default')
     {
-        $setting =   (new self)->relationNull()
-            ->where('key', $key,)
-            ->where('group', $group,)
-            ->first();
+        $setting = static::globalGroup($group)->where('key', $key)->first();
 
         return $setting && $setting->delete();
-
     }
 
     public static function clean($key, $group = 'default')
     {
-        return $setting = (new self)->relationNull()
-            ->where('key', $key,)
-            ->where('group', $group,)
-            ->update(['value' => null]);
-
+        return static::globalGroup($group)->where('key', $key)->update(['value' => null]);
     }
 
-    public static function clearGroup( $group = 'default')
+    public static function clearGroup($group = 'default')
     {
-        return (new self)->relationNull()->where('group', $group,)->delete();
-
+        return static::globalGroup($group)->delete();
     }
 
-    public static function cleanGroup( $group = 'default')
+    public static function cleanGroup($group = 'default')
     {
-        return (new self)->relationNull()->where('group', $group,)->update(['value' => '']);
-
+        return static::globalGroup($group)->update(['value' => '']);
     }
 
-    public static function group( $group = 'default')
+    public static function group($group = 'default')
     {
-        $group = (new self)->relationNull()->where('group', $group,)->get(['key', 'value'])->toArray();
-
-        $collectGroup = collect($group)->mapWithKeys(function($item) { return [$item['key'] => $item['value']];} )->all();
-
-        return $collectGroup;
+        return static::globalGroup($group)->pluck('value', 'key')->all();
     }
 
-    public static function groups(){
-
-        $settings = (new self)->relationNull()->get(['key', 'value', 'group'])->toArray();
+    public static function groups()
+    {
         $groups = [];
-
-        foreach ($settings as $item):
-
-            if(!isset($groups[$item['group']]) ) $groups[$item['group']] = [];
-
-            $groups[$item['group']][$item['key']] = $item['value'];
-
-        endforeach;
+        foreach ((new self)->relationNull()->get(['group', 'key', 'value']) as $setting) {
+            $groups[$setting->group][$setting->key] = $setting->value;
+        }
 
         return $groups;
     }
 
-
-
-
+    private static function globalGroup($group)
+    {
+        return (new self)->relationNull()->where('group', $group);
+    }
 }
