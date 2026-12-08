@@ -4,11 +4,19 @@ on: [push, pull_request]
 jobs:
   sqlite:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - laravel: 12
+            testbench: 10
+          - laravel: 13
+            testbench: 11
+    name: Laravel ${{ matrix.laravel }}
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: pdo_sqlite
-      - run: composer install --no-interaction --prefer-dist
+      - run: composer update --with "orchestra/testbench:^${{ matrix.testbench }}.0" --no-interaction --prefer-dist
       - run: composer test

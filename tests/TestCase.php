@@ -16,29 +16,8 @@ abstract class TestCase extends OrchestraTestCase
     {
         parent::setUp();
 
-        $this->createTables();
-
-    }
-
-
-    protected function getPackageProviders($app)
-    {
-        return [
-            SettingServiceProvider::class,
-        ];
-    }
-
-    protected function createTables(): void
-    {
-        Schema::create('settings', function (Blueprint $table) {
-            $table->bigIncrements('id');
-            $table->string('key');
-            $table->string('value')->nullable();
-            $table->string('group');
-            $table->string('model_type')->nullable();
-            $table->bigInteger('model_id')->nullable();
-            $table->timestamps();
-        });
+        require_once __DIR__ . '/../src/Databases/migrations/2022_01_30_100814_create_settings_table.php';
+        (new \CreateSettingsTable())->up();
 
         Schema::create('users', function (Blueprint $table) {
             $table->bigIncrements('id');
@@ -47,7 +26,10 @@ abstract class TestCase extends OrchestraTestCase
             $table->string('number')->nullable();
             $table->timestamps();
         });
+    }
 
-
+    protected function getPackageProviders($app)
+    {
+        return [SettingServiceProvider::class];
     }
 }

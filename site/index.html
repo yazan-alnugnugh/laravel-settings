@@ -22,7 +22,7 @@
     <div class="hero"><div class="wrap hero-grid">
       <div class="hero-copy"><p class="track">Laravel · Eloquent settings</p><h1>Keep application and model settings in one place.</h1>
         <p class="lede">Store grouped key/value settings for your application or attach them to individual Eloquent models. Read, update, clear, and list them through a small API.</p><a class="cta" href="#install">Get started</a>
-        <div class="hero-install"><code>composer require yazan/laravel-settings:1.1.1</code><button type="button" aria-label="Copy installation command">Copy</button></div>
+        <div class="hero-install"><code>composer require yazan/laravel-settings:^1.2</code><button type="button" aria-label="Copy installation command">Copy</button></div>
         <div class="badges" aria-label="Package status"><a href="https://github.com/yazan-alnugnugh/laravel-settings/tags"><img src="https://img.shields.io/github/v/tag/yazan-alnugnugh/laravel-settings?sort=semver&amp;label=GitHub%20tag" alt="GitHub tag" height="20"></a><a href="https://github.com/yazan-alnugnugh/laravel-settings/actions/workflows/tests.yml"><img src="https://github.com/yazan-alnugnugh/laravel-settings/actions/workflows/tests.yml/badge.svg" alt="Build and tests" height="20"></a><a href="https://packagist.org/packages/yazan/laravel-settings"><img src="https://img.shields.io/packagist/v/yazan/laravel-settings" alt="Packagist version" height="20"></a><a href="https://packagist.org/packages/yazan/laravel-settings"><img src="https://img.shields.io/packagist/dt/yazan/laravel-settings" alt="Packagist downloads" height="20"></a><a href="https://github.com/yazan-alnugnugh/laravel-settings/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-slate" alt="MIT license" height="20"></a></div>
       </div>
       <section class="demo-panel" id="demo" aria-labelledby="demo-title"><div class="demo-head">
@@ -47,11 +47,11 @@
 <details><summary>See corresponding PHP</summary><pre><code id="settings-code"></code></pre></details></div>
       </section>
     </div></div>
-    <div class="wrap doc-layout"><nav class="section-nav" aria-label="In this guide"><strong>In this guide</strong><ul><li><a href="#install">Installation</a></li><li><a href="#global">Global settings</a></li><li><a href="#models">Model settings</a></li><li><a href="#reference">API reference</a></li><li><a href="#storage">Storage and migration</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
+    <div class="wrap doc-layout"><nav class="section-nav" aria-label="In this guide"><strong>In this guide</strong><ul><li><a href="#install">Installation</a></li><li><a href="#global">Global settings</a></li><li><a href="#models">Model settings</a></li><li><a href="#reference">API reference</a></li><li><a href="#storage">Storage and migration</a></li><li><a href="#upgrade">Upgrade</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
       <div class="article">
 <section id="install"><h2>Installation</h2>
-<p>Laravel Settings uses Eloquent and supports Illuminate 8–12. Publish the settings migration and run it in your application. The package provider is registered through Laravel’s package discovery.</p>
-<div class="snippet"><span>Terminal</span><pre><code>composer require yazan/laravel-settings:^1.1
+<p>Laravel Settings uses Eloquent and supports Illuminate 8–13. Publish the settings migration and run it in your application. The package provider is registered through Laravel’s package discovery.</p>
+<div class="snippet"><span>Terminal</span><pre><code>composer require yazan/laravel-settings:^1.2
 php artisan vendor:publish --provider=&quot;Yazan\Setting\SettingServiceProvider&quot; --tag=settings
 php artisan migrate</code></pre></div>
 <p>If you already manage an equivalent <code>settings</code> table through application migrations, check its schema before publishing again.</p></section>
@@ -111,12 +111,34 @@ $user-&gt;clearSetting('theme', 'appearance');</code></pre></div>
 <li>Authorize each setting change through your application’s normal access controls. Choose which groups and keys can be edited.</li>
 </ul></section>
 
+<section id="upgrade"><h2>Upgrade an existing application</h2>
+<p>The 1.2 release adds Laravel 13 support. It uses the existing <code>settings</code> table and introduces no migration or data backfill.</p>
+<h3>Update the package on staging</h3>
+<ol>
+<li>Start on a branch and keep the deployed build and Composer files so you can redeploy the previous version. Back up the database and verify that you can restore it.</li>
+<li>Preview the dependency changes, then apply the same update if the resulting versions match your plan.</li>
+</ol>
+<div class="snippet"><span>Terminal · Package-only upgrade</span><pre><code>composer require "yazan/laravel-settings:^1.2" --no-update
+composer update yazan/laravel-settings --with-all-dependencies --dry-run
+composer update yazan/laravel-settings --with-all-dependencies
+composer show yazan/laravel-settings</code></pre></div>
+<p>Use a database snapshot on staging. Verify that global and per-model values still resolve in the same groups, including values stored as null. Update a known setting, confirm it changes in place, and check that an unrelated user's setting stays intact.</p>
+<p>Deploy the tested lockfile with <code>composer install</code>. To roll back the package, redeploy the previous build and lockfile. Keep the existing settings table during the rollback. Treat any database changes made by your application as a separate deployment concern.</p>
+<h3>Move the application to Laravel 13</h3>
+<p>Upgrade PHP to 8.3 or later. Follow Laravel's upgrade guide and adjust the Laravel dependency constraints and this package constraint together on a branch. Resolve the full dependency set and run your application's tests before deployment. <a href="https://laravel.com/docs/13.x/upgrade">Laravel 13 upgrade guide</a></p>
+<h3>Existing tables and Laravel Settings 1.0</h3>
+<ul>
+<li>Keep the existing published migration and its recorded entry in your migrations table. The vendor:publish step is for fresh installs. Avoid forcing a republish, re-running the create-table migration, or using <code>migrate:fresh</code> on a database with settings you need to keep.</li>
+<li>If you previously relied on the original 1.0 behavior of <code>$model-&gt;clearSetting($key)</code> doing nothing for the default group, review that call. Starting with 1.1 it deletes the key in <code>default</code>. Pass the group explicitly where the target matters.</li>
+<li>If your app introduces or changes a morph map as a separate change, inventory the old <code>settings.model_type</code> values and migrate them to the new aliases in an app-owned migration. Keep model IDs, groups, and keys intact.</li>
+</ul></section>
+
 <section id="troubleshooting"><h2>Troubleshooting</h2>
 <ul>
 <li><strong>Table missing.</strong> Run the publish and migrate commands from your Laravel application and verify its active database connection.</li>
 <li><strong>One user's preferences are missing.</strong> Verify the model key, group, and stored <code>model_type</code>, especially after introducing aliases.</li>
 <li><strong>Removing one setting leaves an empty value.</strong> Use <code>clear()</code> or <code>clearSetting()</code> when the key itself should disappear.</li>
-<li><strong>Run the tests.</strong> The development suite uses PHP 8.3 or newer, Laravel 12, and PDO SQLite. Run <code>composer install</code> and <code>composer test</code> in the package checkout.</li>
+<li><strong>Run the tests.</strong> The development suite uses PHP 8.3 or newer and PDO SQLite. CI tests Laravel 12 and Laravel 13. Run <code>composer install</code> and <code>composer test</code> in the package checkout.</li>
 </ul></section></div>
     </div>
   </main>
