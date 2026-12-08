@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laravel Settings | Documentation &amp; demo</title>
+  <meta name="description" content="Store grouped key/value settings for your application or attach them to individual Eloquent models. Read, update, clear, and list them through a small API.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./controls.js"></script>
+  <script type="module" src="./demo.js"></script>
+</head>
+<body style="--accent:#5d32b1;--panel:#f0eafe">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true">LS</span>Laravel Settings</a>
+    <nav aria-label="Main navigation"><a href="#demo">Playground</a><a href="#install">Documentation</a><a href="https://github.com/yazan-alnugnugh/laravel-settings">GitHub</a></nav>
+  </div></header>
+  <main id="main">
+    <div class="hero"><div class="wrap hero-grid">
+      <div class="hero-copy"><p class="track">Laravel · Eloquent settings</p><h1>Keep application and model settings in one place.</h1>
+        <p class="lede">Store grouped key/value settings for your application or attach them to individual Eloquent models. Read, update, clear, and list them through a small API.</p><a class="cta" href="#install">Get started</a>
+        <div class="hero-install"><code>composer require yazan/laravel-settings:1.1.1</code><button type="button" aria-label="Copy installation command">Copy</button></div>
+        <div class="badges" aria-label="Package status"><a href="https://github.com/yazan-alnugnugh/laravel-settings/tags"><img src="https://img.shields.io/github/v/tag/yazan-alnugnugh/laravel-settings?sort=semver&amp;label=GitHub%20tag" alt="GitHub tag" height="20"></a><a href="https://github.com/yazan-alnugnugh/laravel-settings/actions/workflows/tests.yml"><img src="https://github.com/yazan-alnugnugh/laravel-settings/actions/workflows/tests.yml/badge.svg" alt="Build and tests" height="20"></a><a href="https://packagist.org/packages/yazan/laravel-settings"><img src="https://img.shields.io/packagist/v/yazan/laravel-settings" alt="Packagist version" height="20"></a><a href="https://packagist.org/packages/yazan/laravel-settings"><img src="https://img.shields.io/packagist/dt/yazan/laravel-settings" alt="Packagist downloads" height="20"></a><a href="https://github.com/yazan-alnugnugh/laravel-settings/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-slate" alt="MIT license" height="20"></a></div>
+      </div>
+      <section class="demo-panel" id="demo" aria-labelledby="demo-title"><div class="demo-head">
+        <h2 id="demo-title">Settings playground</h2><p>Changes stay in this browser tab. Switch scopes to see how model settings are isolated.</p></div>
+        <div id="demo-body" class="demo"><form id="settings-form" class="demo-stack">
+  <div class="controls">
+    <label>Scope <select id="settings-scope"><option value="app">Application</option><option value="alex">Alex’s account</option><option value="sam">Sam’s account</option></select></label>
+    <label>Group <input id="settings-group" value="appearance" required></label>
+  </div>
+  <div class="controls">
+    <label>Key <input id="settings-key" value="theme" required></label>
+    <label>Value <input id="settings-value" value="dark"></label>
+  </div>
+  <div class="controls">
+    <button class="primary" type="submit">Save setting</button>
+    <button id="settings-clean" type="button">Set value to null</button>
+    <button id="settings-clear" type="button">Delete key</button>
+  </div>
+</form>
+<p id="settings-result" role="status"></p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead><tbody id="settings-rows"></tbody></table></div>
+<details><summary>See corresponding PHP</summary><pre><code id="settings-code"></code></pre></details></div>
+      </section>
+    </div></div>
+    <div class="wrap doc-layout"><nav class="section-nav" aria-label="In this guide"><strong>In this guide</strong><ul><li><a href="#install">Installation</a></li><li><a href="#global">Global settings</a></li><li><a href="#models">Model settings</a></li><li><a href="#reference">API reference</a></li><li><a href="#storage">Storage and migration</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
+      <div class="article">
+<section id="install"><h2>Installation</h2>
+<p>Laravel Settings uses Eloquent and supports Illuminate 8–12. Publish the settings migration and run it in your application. The package provider is registered through Laravel’s package discovery.</p>
+<div class="snippet"><span>Terminal</span><pre><code>composer require yazan/laravel-settings:^1.1
+php artisan vendor:publish --provider=&quot;Yazan\Setting\SettingServiceProvider&quot; --tag=settings
+php artisan migrate</code></pre></div>
+<p>If you already manage an equivalent <code>settings</code> table through application migrations, check its schema before publishing again.</p></section>
+
+<section id="global"><h2>Application-wide settings</h2>
+<p>Use the package’s <code>Setting</code> class. A setting is identified by its group and key. Omitting the group uses <code>default</code>. Calling <code>set()</code> again updates the same setting.</p>
+<div class="snippet"><span>PHP · Read, write, and fall back</span><pre><code>use Yazan\Setting\Setting;
+
+Setting::set('theme', 'dark', 'appearance');
+Setting::set('timezone', 'Europe/Istanbul', 'regional');
+
+$theme = Setting::get('theme', 'appearance'); // 'dark'
+$appearance = Setting::group('appearance'); // ['theme' =&gt; 'dark']
+$all = Setting::groups();                    // group =&gt; [key =&gt; value]
+
+$theme = Setting::get('unknown', 'appearance') ?? 'light';</code></pre></div>
+<p>A missing key and a stored null both return <code>null</code> from <code>get()</code>. Use <code>array_key_exists()</code> on the group when you need to distinguish them.</p></section>
+
+<section id="models"><h2>Settings on an Eloquent model</h2>
+<p>Add <code>HasSetting</code> to a model and save the model before creating settings. Each model instance has its own settings space. Global settings and model settings can share the same group and key.</p>
+<div class="snippet"><span>PHP · App/Models/User.php</span><pre><code>namespace App\Models;
+
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Yazan\Setting\Traits\HasSetting;
+
+class User extends Authenticatable
+{
+    use HasSetting;
+}</code></pre></div>
+<div class="snippet"><span>PHP · Read and clear user preferences</span><pre><code>$user-&gt;setSetting('theme', 'light', 'appearance');
+
+$theme = $user-&gt;getSetting('theme', 'appearance');
+$appearance = $user-&gt;settingGroup('appearance');
+$all = $user-&gt;settings; // Equivalent to calling settingGroups()
+
+$user-&gt;clearSetting('theme', 'appearance');</code></pre></div>
+<p><code>setting()</code> exposes the polymorphic relationship. Deleting the model through Eloquent’s instance deletion event deletes its settings. A query-level bulk delete bypasses individual model events, so plan cleanup explicitly when using bulk operations.</p></section>
+
+<section id="reference"><h2>API reference</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Global</th><th scope="col">Model</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td><code>set($key, $value, $group)</code></td><td><code>setSetting($key, $value, $group)</code></td><td>Create or update the record and return the settings model.</td></tr>
+<tr><td><code>get($key, $group)</code></td><td><code>getSetting($key, $group)</code></td><td>Read one value, or return null.</td></tr>
+<tr><td><code>group($group)</code></td><td><code>settingGroup($group)</code></td><td>Return an associative array keyed by setting key.</td></tr>
+<tr><td><code>groups()</code></td><td><code>settingGroups()</code></td><td>Return nested associative arrays keyed by group and key.</td></tr>
+<tr><td><code>clear($key, $group)</code></td><td><code>clearSetting($key, $group)</code></td><td>Delete the matching key. Global clear returns a boolean, while model clear returns the number of deleted records.</td></tr>
+<tr><td><code>clean($key, $group)</code></td><td><code>cleanSetting($key, $group)</code></td><td>Keep the record and set its value to null. Returns the number of affected rows.</td></tr>
+<tr><td><code>clearGroup($group)</code></td><td><code>clearSettingGroup($group)</code></td><td>Delete the group’s entries.</td></tr>
+<tr><td><code>cleanGroup($group)</code></td><td><code>cleanSettingGroup($group)</code></td><td>Keep each key and replace its value with an empty string.</td></tr>
+</tbody></table></div></section>
+
+<section id="storage"><h2>Storage and migrations</h2>
+<p>The published schema stores nullable string values, a group, timestamps, and nullable <code>model_type</code> and <code>model_id</code> fields. Global settings store null in both model fields. Model settings use the Eloquent morph class and model key.</p>
+<ul>
+<li>Use strings or null directly. Validate values at your application boundary and match payload size to the published column.</li>
+<li>When introducing a morph map, migrate existing <code>model_type</code> values to the aliases before reading settings through the new map.</li>
+<li>Review the <code>model_id</code> column type if your application uses UUIDs or string keys.</li>
+<li>Authorize each setting change through your application’s normal access controls. Choose which groups and keys can be edited.</li>
+</ul></section>
+
+<section id="troubleshooting"><h2>Troubleshooting</h2>
+<ul>
+<li><strong>Table missing.</strong> Run the publish and migrate commands from your Laravel application and verify its active database connection.</li>
+<li><strong>One user's preferences are missing.</strong> Verify the model key, group, and stored <code>model_type</code>, especially after introducing aliases.</li>
+<li><strong>Removing one setting leaves an empty value.</strong> Use <code>clear()</code> or <code>clearSetting()</code> when the key itself should disappear.</li>
+<li><strong>Run the tests.</strong> The development suite uses PHP 8.3 or newer, Laravel 12, and PDO SQLite. Run <code>composer install</code> and <code>composer test</code> in the package checkout.</li>
+</ul></section></div>
+    </div>
+  </main>
+  <footer><div class="wrap"><p>Open-source packages by Yazan Alnughnugh</p><nav aria-label="Related packages"><a href="https://yazan-alnugnugh.github.io/laravel-datatable/">Laravel Datatable</a><a href="https://yazan-alnugnugh.github.io/vue-datatable/">Vue Datatable</a><a href="https://yazan-alnugnugh.github.io/file-upload/">Vue File Upload</a></nav></div></footer>
+</body>
+</html>

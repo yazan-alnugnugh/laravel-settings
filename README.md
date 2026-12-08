@@ -1,5 +1,14 @@
 # Laravel Settings
 
+[![Documentation](https://img.shields.io/badge/documentation-GitHub%20Pages-2854a5)](https://yazan-alnugnugh.github.io/laravel-settings/)
+[![GitHub tag](https://img.shields.io/github/v/tag/yazan-alnugnugh/laravel-settings?sort=semver&label=GitHub%20tag)](https://github.com/yazan-alnugnugh/laravel-settings/tags)
+[![Build and tests](https://github.com/yazan-alnugnugh/laravel-settings/actions/workflows/tests.yml/badge.svg)](https://github.com/yazan-alnugnugh/laravel-settings/actions/workflows/tests.yml)
+[![Packagist version](https://img.shields.io/packagist/v/yazan/laravel-settings)](https://packagist.org/packages/yazan/laravel-settings)
+[![Packagist downloads](https://img.shields.io/packagist/dt/yazan/laravel-settings)](https://packagist.org/packages/yazan/laravel-settings)
+[![MIT license](https://img.shields.io/badge/license-MIT-slate)](https://github.com/yazan-alnugnugh/laravel-settings/blob/master/LICENSE)
+
+[Documentation and interactive playground](https://yazan-alnugnugh.github.io/laravel-settings/)
+
 Store application-wide settings and settings attached to individual Eloquent models. Values are stored as nullable strings, grouped under a name that defaults to `default`.
 
 ## Installation
