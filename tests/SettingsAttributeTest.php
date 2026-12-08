@@ -20,8 +20,7 @@ class SettingsAttributeTest extends TestCase
     ];
 
 
-    /** @test */
-    public function it_can_get_settings_attribute()
+    public function test_it_can_get_settings_attribute()
     {
         $user = $this->createUser();
         $setting =  $user->setSetting('age', 18);

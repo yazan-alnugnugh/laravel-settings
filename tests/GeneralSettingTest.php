@@ -18,8 +18,7 @@ class GeneralSettingTest extends TestCase
         ]
     ];
 
-    /** @test */
-    public function it_can_set_key_value()
+    public function test_it_can_set_key_value()
     {
         $setting =  Setting::set('age', 18);
 
@@ -27,8 +26,7 @@ class GeneralSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_get_key_value()
+    public function test_it_can_get_key_value()
     {
 
        $setting =  Setting::set('age', 18);
@@ -38,8 +36,7 @@ class GeneralSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_clear_key_value()
+    public function test_it_can_clear_key_value()
     {
 
         $setting =  Setting::set('age', 18);
@@ -49,8 +46,7 @@ class GeneralSettingTest extends TestCase
         static::assertTrue(true, $deletedSetting);
 
     }
-    /** @test */
-    public function it_can_clean_key_value()
+    public function test_it_can_clean_key_value()
     {
 
         $setting =  Setting::set('age', 18);
@@ -61,8 +57,7 @@ class GeneralSettingTest extends TestCase
 
     }
 
-       /** @test */
-    public function it_can_get_group()
+    public function test_it_can_get_group()
     {
 
         $setting =  Setting::set('age', 18);
@@ -72,8 +67,7 @@ class GeneralSettingTest extends TestCase
 
 
     }
-    /** @test */
-    public function it_can_get_groups()
+    public function test_it_can_get_groups()
     {
         $setting =  Setting::set('age', 18);
         $setting =  Setting::set('role', 'super-admin', 'admins');
@@ -85,16 +79,14 @@ class GeneralSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_clearGroup()
+    public function test_it_can_clearGroup()
     {
         $setting =  Setting::set('role', 'super-admin', 'admins');
         $isClearGroup = Setting::clearGroup('admins');
 
         static::assertTrue(true, $isClearGroup);
     }
-    /** @test */
-    public function it_can_cleanGroup_values()
+    public function test_it_can_cleanGroup_values()
     {
 
         $setting =  Setting::set('role', 'super-admin', 'admins');

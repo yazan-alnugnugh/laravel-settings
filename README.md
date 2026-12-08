@@ -39,6 +39,8 @@ Deleting a model through Eloquent deletes its settings. If you add or change a m
 
 ## Testing
 
+The development suite uses PHP 8.3 or newer, Laravel 12, and PDO SQLite.
+
 ```sh
 composer install
 composer test

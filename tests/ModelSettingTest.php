@@ -19,8 +19,7 @@ class ModelSettingTest extends TestCase
         ]
     ];
 
-    /** @test */
-    public function it_can_set_key_value()
+    public function test_it_can_set_key_value()
     {
         $user = $this->createUser();
         $setting =  $user->setSetting('age', 18);
@@ -29,8 +28,7 @@ class ModelSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_get_key_value()
+    public function test_it_can_get_key_value()
     {
 
         $user = $this->createUser();
@@ -41,8 +39,7 @@ class ModelSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_clear_key_value()
+    public function test_it_can_clear_key_value()
     {
 
         $user = $this->createUser();
@@ -54,8 +51,7 @@ class ModelSettingTest extends TestCase
         static::assertNull($user->getSetting('age'));
 
     }
-    /** @test */
-    public function it_can_clean_key_value()
+    public function test_it_can_clean_key_value()
     {
 
         $user = $this->createUser();
@@ -67,8 +63,7 @@ class ModelSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_get_group()
+    public function test_it_can_get_group()
     {
         $user = $this->createUser();
         $setting =  $user->setSetting('age', 18);
@@ -78,8 +73,7 @@ class ModelSettingTest extends TestCase
 
 
     }
-    /** @test */
-    public function it_can_get_groups()
+    public function test_it_can_get_groups()
     {
         $user = $this->createUser();
         $setting =  $user->setSetting('age', 18);
@@ -92,8 +86,7 @@ class ModelSettingTest extends TestCase
 
     }
 
-    /** @test */
-    public function it_can_clearGroup()
+    public function test_it_can_clearGroup()
     {
 
         $user = $this->createUser();
@@ -102,8 +95,7 @@ class ModelSettingTest extends TestCase
 
         static::assertTrue(true, $isClearGroup);
     }
-    /** @test */
-    public function it_can_cleanGroup_values()
+    public function test_it_can_cleanGroup_values()
     {
         $user = $this->createUser();
         $setting =  $user->setSetting('role', 'super-admin', 'admins');
