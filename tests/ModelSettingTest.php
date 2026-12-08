@@ -50,7 +50,8 @@ class ModelSettingTest extends TestCase
         $deletedSetting =  $user->clearSetting('age');
 
 
-        static::assertTrue(true, $deletedSetting);
+        static::assertSame(1, $deletedSetting);
+        static::assertNull($user->getSetting('age'));
 
     }
     /** @test */
