@@ -46,9 +46,35 @@ $user->clearSetting('theme', 'appearance');
 
 Deleting a model through Eloquent deletes its settings. If you add or change a morph map on an existing installation, migrate stored `settings.model_type` values to the new aliases.
 
+## Upgrade
+
+The 1.2 release adds Laravel 13 support. It uses the existing `settings` table and introduces no migration or data backfill.
+
+1. Start on a branch and keep the deployed build, `composer.json`, and `composer.lock` for rollback. Back up the database and verify that you can restore it.
+2. For a package-only upgrade, update the package constraint and preview Composer's changes before applying them.
+
+```sh
+composer require "yazan/laravel-settings:^1.2" --no-update
+composer update yazan/laravel-settings --with-all-dependencies --dry-run
+composer update yazan/laravel-settings --with-all-dependencies
+composer show yazan/laravel-settings
+```
+
+3. Use a database snapshot on staging. Verify that global and per-model values still resolve in the same groups, including values stored as null. Update a known setting, confirm it changes in place, and check that an unrelated user's setting stays intact.
+4. Deploy the tested lockfile with `composer install`. If the package needs to be rolled back, redeploy the previous application build and lockfile.
+
+If you are also moving the application from Laravel 12 to 13, use PHP 8.3 or later and review the framework's breaking changes. Update the application's Laravel dependencies and this package constraint on the same branch, then resolve and test the full dependency set before deploying. [Laravel 13 upgrade guide](https://laravel.com/docs/13.x/upgrade)
+
+### Existing tables and Laravel Settings 1.0
+
+- Keep the existing published migration and its recorded entry in your migrations table. The vendor:publish step is for fresh installs. Avoid forcing a republish, re-running the create-table migration, or using `migrate:fresh` on a database with settings you need to keep.
+- If you previously relied on the original 1.0 behavior of `$model->clearSetting($key)` doing nothing for the default group, review that call. Starting with 1.1 it deletes the key in `default`. Pass the group explicitly where the target matters.
+- If your app introduces or changes a morph map as a separate change, inventory the old `settings.model_type` values and migrate them to the new aliases in an app-owned migration. Keep model IDs, groups, and keys intact.
+
+
 ## Testing
 
-The development suite uses PHP 8.3 or newer, Laravel 12, and PDO SQLite.
+The development suite uses PHP 8.3 or newer and PDO SQLite. CI tests Laravel 12 and Laravel 13.
 
 ```sh
 composer install
